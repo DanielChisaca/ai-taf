@@ -1,0 +1,53 @@
+# Mínimo viable (Tabla 3.3): 3 APIs × C1–C4 × 10 repeticiones, 30 minutos por ejecución (planificación revisada).
+# Antes de lanzarlo: docker compose -f infra/docker-compose.yml build
+# y confirma la ruta del OpenAPI de cada API con scripts/find_spec.sh.
+output: results/mvp
+repetitions: 10
+budget_seconds: 1800
+llm: claude
+model: claude-haiku-5-5
+effort: medium
+max_input_tokens: 1000000
+max_output_tokens: 300000
+ops_per_prompt: 4
+configs: [C1, C2, C3, C4]
+
+evomaster:
+  image: webfuzzing/evomaster
+  output_format: PYTHON_UNITTEST
+
+apis:
+  rest-ncs:
+    compose_file: infra/docker-compose.yml
+    service: ncs
+    base_url: http://localhost:8081
+    spec: http://localhost:8081/v2/api-docs
+    coverage: &jacoco
+      type: jacoco
+      jacococli: /jacoco/jacococli.jar
+      classfiles: /sut/classes
+      address: localhost
+      port: 6300
+      remote_dir: /out
+      exec_prefix: docker compose -f infra/docker-compose.yml exec -T ncs
+      local_dir: infra/out/ncs
+
+  features-service:
+    compose_file: infra/docker-compose.yml
+    service: features
+    base_url: http://localhost:8082
+    spec: http://localhost:8082/swagger.json   # confirmar con scripts/find_spec.sh
+    coverage:
+      <<: *jacoco
+      exec_prefix: docker compose -f infra/docker-compose.yml exec -T features
+      local_dir: infra/out/features
+
+  restcountries:
+    compose_file: infra/docker-compose.yml
+    service: restcountries
+    base_url: http://localhost:8083
+    spec: http://localhost:8083/v2/api-docs   # confirmar con scripts/find_spec.sh
+    coverage:
+      <<: *jacoco
+      exec_prefix: docker compose -f infra/docker-compose.yml exec -T restcountries
+      local_dir: infra/out/restcountries

@@ -1,0 +1,33 @@
+# APIs del mínimo viable (Tabla 3.3). Cada servicio expone la API y el agente JaCoCo.
+# Comprueba las rutas SUT_DIR en el repositorio de EMB si la compilación falla.
+x-sut: &sut
+  build:
+    context: .
+    dockerfile: Dockerfile.emb
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080' || exit 1"]
+    interval: 5s
+    timeout: 3s
+    retries: 60
+
+services:
+  ncs:
+    <<: *sut
+    build: {context: ., dockerfile: Dockerfile.emb, args: {SUT_DIR: cs/rest/artificial/ncs}}
+    image: aitaf/emb-ncs
+    ports: ["8081:8080", "6301:6300"]
+    volumes: ["./out/ncs:/out"]
+
+  features:
+    <<: *sut
+    build: {context: ., dockerfile: Dockerfile.emb, args: {SUT_DIR: cs/rest/original/features-service}}
+    image: aitaf/emb-features
+    ports: ["8082:8080", "6302:6300"]
+    volumes: ["./out/features:/out"]
+
+  restcountries:
+    <<: *sut
+    build: {context: ., dockerfile: Dockerfile.emb, args: {SUT_DIR: cs/rest/original/restcountries}}
+    image: aitaf/emb-restcountries
+    ports: ["8083:8080", "6303:6300"]
+    volumes: ["./out/restcountries:/out"]

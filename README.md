@@ -1,62 +1,91 @@
-# Prueba técnica de viabilidad de AI-TAF
+# AI-TAF
 
-Este kit hace, con un solo comando, la prueba técnica que pidió el director para descartar pronto el mayor riesgo del TFM:
+Generación de pruebas para APIs REST a partir de OpenAPI con LLMs y mejora guiada por cobertura.
+Es el artefacto del TFE del Máster Universitario en Inteligencia Artificial (UNIR).
 
-1. Despliega una API de EMB (por defecto **rest-ncs**) en Docker con el agente **JaCoCo** conectado.
-2. Genera con **Claude Haiku 5.5** un primer fichero de tests **pytest + httpx** a partir del OpenAPI del servicio, lo ejecuta y, si falla por un error del propio código, hace un intento de reparación.
-3. Lanza **EvoMaster** en caja negra contra el mismo servicio.
-4. Mide con JaCoCo la cobertura de líneas, ramas y métodos de cada uno por separado.
+AI-TAF lee la especificación OpenAPI de un servicio y pide a un LLM (Claude Haiku 5.5 por defecto) tests **pytest + httpx**. Los ejecuta contra el servicio, repara los que fallan por errores de su propio código y, cuando la cobertura se estanca, pide tests dirigidos a lo que aún no se ha probado:
 
-Tiempo estimado: 15–25 minutos la primera vez (la compilación de EMB es lo más lento) y unos 7 minutos las siguientes. Coste estimado del LLM: menos de 0,05 USD.
+- operaciones sin respuesta 2xx;
+- códigos de estado documentados que nunca se han observado;
+- métodos del servidor con líneas no ejecutadas, según JaCoCo.
 
-## Requisitos
+## Módulos
 
-- Docker Desktop (o Docker Engine) con `docker compose` v2. En Windows, usa WSL2.
-- Python 3.10 o superior.
-- Una clave de la API de Anthropic: `export ANTHROPIC_API_KEY=...`
+| Módulo (memoria) | Código | Qué hace |
+|---|---|---|
+| TestGen | `aitaf/spec.py`, `aitaf/depgraph.py`, `aitaf/prompts.py`, `aitaf/llm.py` | Carga OpenAPI 3.x / Swagger 2.0, construye el grafo productor-consumidor, arma los prompts y llama al LLM con presupuesto de tokens |
+| TestRunner | `aitaf/runner.py`, `aitaf/proxy.py` | Ejecuta cada fichero con pytest, clasifica cada test (pasa, fallo de oráculo o error de código) y registra el tráfico con un proxy inverso |
+| CovScan | `aitaf/covscan.py` | Cobertura de operaciones y códigos de estado a partir del tráfico, fallos 5xx, peticiones a endpoints inexistentes y cobertura de código (JaCoCo o la API demo) |
+| ResultAI | `aitaf/orchestrator.py` | Configuraciones C1, C2 y C3: reparación, detección de estancamiento, prompts dirigidos e informes |
+| Experimentos | `aitaf/experiments.py`, `aitaf/stats.py` | Matriz C1–C4 × APIs × repeticiones (C4 = EvoMaster en caja negra), Mann-Whitney U y Â12 |
 
-## Ejecución
+Configuraciones (apartado 3.5 de la memoria):
+
+- **C1:** generación, reparación y bucle guiado por cobertura. El bucle se activa al detectar estancamiento: menos de 0,5 p.p. de mejora en 2 iteraciones seguidas.
+- **C2:** igual que C1, pero sin información de cobertura (ablación).
+- **C3:** una sola pasada, sin reparación.
+- **C4:** EvoMaster en caja negra, con la misma medición.
+
+## Instalación
 
 ```bash
-cd ai-taf-spike
-export ANTHROPIC_API_KEY=sk-ant-...
-scripts/run_all.sh
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[demo]"
+pytest -q            # 21 tests; arrancan la API demo automáticamente
 ```
 
-Variables opcionales:
+## Prueba rápida sin Docker ni clave (API demo + LLM simulado)
 
-| Variable | Por defecto | Para qué |
-|---|---|---|
-| `OPS` | `5` | Número de operaciones del OpenAPI que se envían al LLM |
-| `EVO_TIME` | `300s` | Presupuesto de EvoMaster (en los experimentos será `1h`) |
-| `SUT_DIR` | `cs/rest/artificial/ncs` | Otra API de EMB: ruta de su módulo relativa a `jdk_8_maven` (consúltala en el repositorio de EMB) |
+```bash
+python -m uvicorn demo_api.server:app --port 8765 &
+aitaf run --spec http://127.0.0.1:8765/openapi.json --base-url http://127.0.0.1:8765 \
+  --mode C1 --llm fake --coverage-config experiments/cov_demo.yaml --budget 120
+aitaf experiment experiments/matrix_demo.yaml && aitaf stats results/demo/results.csv
+```
 
-También se puede ir paso a paso: `scripts/01_levantar_sut.sh`, `python3 scripts/03_llm_test.py`, `scripts/coverage.sh llm`, `scripts/02_evomaster.sh 300s`.
+`--llm fake` usa `ScriptedLLM`, un doble de prueba basado en plantillas. **No es un LLM y sus números no son resultados del TFM.** Solo sirve para comprobar el pipeline completo.
 
-## Qué produce
+## Uso real con Claude y EMB
 
-| Fichero | Contenido |
-|---|---|
-| `generated/test_llm.py` | Tests generados por el LLM |
-| `generated/evomaster/` | Tests generados por EvoMaster |
-| `out/llm-informe.json` | Tests superados o fallidos, si hubo reparación, tokens, coste y tiempo |
-| `out/llm-resumen.txt`, `out/evomaster-resumen.txt` | Cobertura de líneas, ramas y métodos |
-| `out/*-html/index.html` | Informe de JaCoCo navegable |
+```bash
+export ANTHROPIC_API_KEY=...
+docker compose -f infra/docker-compose.yml build          # compila las 3 APIs de EMB con JaCoCo
+docker compose -f infra/docker-compose.yml up -d --wait
+scripts/find_spec.sh http://localhost:8081                # confirma la URL del OpenAPI de cada API
+```
 
-## Criterios de éxito (go / no-go)
+Si la URL del OpenAPI de alguna API no coincide con la de `experiments/*.yaml`, corrígela allí. Después:
 
-La prueba se considera superada si:
+```bash
+# Una ejecución suelta
+aitaf run --spec http://localhost:8081/v2/api-docs --base-url http://localhost:8081 \
+  --mode C1 --coverage-config experiments/cov_ncs.yaml --budget 600
 
-- [ ] El SUT arranca con JaCoCo y el OpenAPI es accesible.
-- [ ] EvoMaster termina y genera tests.
-- [ ] El LLM genera un fichero que pytest recoge y al menos un test se ejecuta contra la API (se acepten o no sus aserciones).
-- [ ] JaCoCo reporta cobertura distinta de cero para el LLM y para EvoMaster.
+# Piloto (1 API, C1–C4, 3 repeticiones de 10 min) y mínimo viable (3 APIs, 10 repeticiones de 1 h)
+aitaf experiment experiments/matrix_pilot.yaml
+aitaf experiment experiments/matrix_mvp.yaml          # reanudable: salta lo ya hecho
+aitaf stats results/mvp/results.csv                   # stats.md, stats.csv y tablas LaTeX
+```
 
-Anota en el apartado 5.2 de la memoria: tiempos de cada paso, tokens y coste, tests superados o fallidos, si hizo falta reparar, la cobertura de cada herramienta y los problemas encontrados. Estos datos sirven también para calibrar los topes de tokens del presupuesto (Tabla 3.4).
+Cada ejecución deja en su carpeta:
 
-## Si algo falla
+- `tests/`: la suite generada, que solo depende de pytest y httpx;
+- `rejected/`: los ficheros descartados;
+- `traffic.jsonl`: el tráfico registrado;
+- `report.json` y `report.md`: métricas, iteraciones, tokens y coste.
 
-- **La compilación de EMB falla:** comprueba la ruta del módulo en el repositorio de EMB (`jdk_8_maven/cs/...`) y pásala en `SUT_DIR`. Si el jar no se encuentra, mira qué genera `target/` y ajusta el `find` del `Dockerfile.sut`.
-- **El OpenAPI no aparece:** abre `http://localhost:8080/v2/api-docs` en el navegador; algunas APIs lo exponen en otra ruta, que puedes escribir en `out/spec_path.txt`.
-- **La imagen `webfuzzing/evomaster` no está disponible:** descarga `evomaster.jar` de las releases de GitHub (necesita Java 17 o superior) y ejecútalo con los mismos parámetros, cambiando `http://sut:8080` por `http://localhost:8080`.
-- **El dump de JaCoCo no conecta:** el puerto 6300 debe estar expuesto y el servicio, arrancado con el agente (`docker compose logs sut`).
+## Métricas
+
+- **Tests ejecutables:** el test envió al menos una petición y no falló por un error de su propio código (`NameError`, `TypeError`, error de colección…). Un fallo de aserción cuenta como ejecutable. Se miden al primer intento y tras la reparación.
+- **Cobertura del proceso:** la acumulada durante toda la ejecución, igual que se mide EvoMaster. Es la métrica de comparación.
+- **Cobertura de la suite:** se reejecuta la suite final con la cobertura a cero.
+- **Fallos 5xx:** pares distintos (operación, código 5xx).
+- **Peticiones a endpoints inexistentes:** indicador de alucinaciones.
+
+## Pendiente de verificar en el primer despliegue real
+
+- Las rutas de los módulos de EMB en `infra/docker-compose.yml` (`cs/rest/artificial/ncs`, `cs/rest/original/features-service`, `cs/rest/original/restcountries`).
+- La URL del OpenAPI de cada API.
+- La imagen `webfuzzing/evomaster` y sus opciones.
+
+Todo esto no se ha podido ejecutar en el entorno donde se desarrolló el código, que no tenía Docker.

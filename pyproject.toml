@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aitaf"
+version = "0.1.0"
+description = "AI-TAF: generación de pruebas para APIs REST a partir de OpenAPI con LLMs y mejora guiada por cobertura"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "httpx>=0.27",
+  "pytest>=8",
+  "pyyaml>=6",
+  "anthropic>=2.6",
+  "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+demo = ["fastapi>=0.110", "uvicorn>=0.29", "coverage>=7.4"]
+
+[project.scripts]
+aitaf = "aitaf.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aitaf*", "demo_api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

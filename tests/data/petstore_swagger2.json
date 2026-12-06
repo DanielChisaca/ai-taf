@@ -1,0 +1,26 @@
+{
+  "swagger": "2.0",
+  "basePath": "/api",
+  "paths": {
+    "/pets": {
+      "post": {"operationId": "addPet", "parameters": [{"in": "body", "name": "body", "schema": {"$ref": "#/definitions/Pet"}}],
+               "responses": {"201": {"description": "ok", "schema": {"$ref": "#/definitions/Pet"}}, "400": {"description": "bad"}}},
+      "get": {"operationId": "listPets", "parameters": [{"in": "query", "name": "limit", "type": "integer"}],
+              "responses": {"200": {"description": "ok", "schema": {"type": "array", "items": {"$ref": "#/definitions/Pet"}}}}}
+    },
+    "/pets/{petId}": {
+      "parameters": [{"in": "path", "name": "petId", "required": true, "type": "integer"}],
+      "get": {"operationId": "getPet", "responses": {"200": {"description": "ok", "schema": {"$ref": "#/definitions/Pet"}}, "404": {"description": "nf"}}},
+      "delete": {"operationId": "deletePet", "responses": {"204": {"description": "ok"}, "404": {"description": "nf"}}}
+    },
+    "/owners/{ownerId}/pets": {
+      "get": {"parameters": [{"in": "path", "name": "ownerId", "required": true, "type": "string"}],
+              "responses": {"200": {"description": "ok"}}}
+    }
+  },
+  "definitions": {
+    "Pet": {"type": "object", "properties": {"id": {"type": "integer"}, "name": {"type": "string"}, "tag": {"$ref": "#/definitions/Tag"}}},
+    "Tag": {"type": "object", "properties": {"label": {"type": "string"}}},
+    "Unused": {"type": "object"}
+  }
+}

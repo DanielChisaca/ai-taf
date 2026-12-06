@@ -1,0 +1,12 @@
+# Demostración sin Docker ni clave: API demo local + LLM simulado. Los números NO son resultados del TFM.
+# Arranca antes la API:  python -m uvicorn demo_api.server:app --port 8765
+output: results/demo
+repetitions: 3
+budget_seconds: 60
+llm: fake
+configs: [C1, C2, C3]
+apis:
+  demo-shop:
+    base_url: http://127.0.0.1:8765
+    spec: http://127.0.0.1:8765/openapi.json
+    coverage: {type: http, admin_url: "http://127.0.0.1:8765"}

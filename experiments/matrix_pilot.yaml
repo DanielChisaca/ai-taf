@@ -1,0 +1,26 @@
+# Piloto (semana 8): una API, C1–C4, 3 repeticiones de 10 minutos. Sirve para calibrar tokens y tiempos.
+output: results/pilot
+repetitions: 3
+budget_seconds: 600
+llm: claude
+model: claude-haiku-5-5
+effort: medium
+max_input_tokens: 300000
+max_output_tokens: 100000
+configs: [C1, C2, C3, C4]
+evomaster: {image: webfuzzing/evomaster, output_format: PYTHON_UNITTEST}
+apis:
+  rest-ncs:
+    compose_file: infra/docker-compose.yml
+    service: ncs
+    base_url: http://localhost:8081
+    spec: http://localhost:8081/v2/api-docs
+    coverage:
+      type: jacoco
+      jacococli: /jacoco/jacococli.jar
+      classfiles: /sut/classes
+      address: localhost
+      port: 6300
+      remote_dir: /out
+      exec_prefix: docker compose -f infra/docker-compose.yml exec -T ncs
+      local_dir: infra/out/ncs

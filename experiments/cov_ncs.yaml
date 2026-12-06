@@ -1,0 +1,8 @@
+type: jacoco
+jacococli: /jacoco/jacococli.jar
+classfiles: /sut/classes
+address: localhost
+port: 6300
+remote_dir: /out
+exec_prefix: docker compose -f infra/docker-compose.yml exec -T ncs
+local_dir: infra/out/ncs
