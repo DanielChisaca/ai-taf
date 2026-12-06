@@ -1,3 +1,0 @@
-anthropic>=2.6
-httpx>=0.28
-pytest>=8
