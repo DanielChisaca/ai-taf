@@ -1,0 +1,26 @@
+services:
+  sut:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.sut
+      args:
+        SUT_DIR: ${SUT_DIR:-cs/rest/artificial/ncs}
+    ports:
+      - "8080:8080"   # API
+      - "6300:6300"   # JaCoCo tcpserver
+    volumes:
+      - ./out:/out
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 5s
+      retries: 30
+
+  evomaster:
+    image: webfuzzing/evomaster:latest
+    profiles: ["evomaster"]
+    depends_on:
+      sut:
+        condition: service_healthy
+    volumes:
+      - ./generated/evomaster:/generated
+    # La URL de la especificación se pasa desde scripts/02_evomaster.sh
