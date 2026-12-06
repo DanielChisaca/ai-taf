@@ -31,7 +31,7 @@ Configuraciones (apartado 3.5 de la memoria):
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[demo]"
-pytest -q            # 21 tests; arrancan la API demo automáticamente
+pytest -q            # 23 tests; arrancan la API demo automáticamente
 ```
 
 ## Prueba rápida sin Docker ni clave (API demo + LLM simulado)
@@ -47,8 +47,16 @@ aitaf experiment experiments/matrix_demo.yaml && aitaf stats results/demo/result
 
 ## Uso real con Claude y EMB
 
+Por defecto AI-TAF llama a Claude a través de **Claude Code** (`--llm claude-code`), con la sesión de tu suscripción de claude.ai: no hace falta `ANTHROPIC_API_KEY`. Instálalo e inicia sesión una vez:
+
 ```bash
-export ANTHROPIC_API_KEY=...
+npm install -g @anthropic-ai/claude-code
+claude          # inicia sesión con tu cuenta de claude.ai y sal con /exit
+```
+
+Claude Code se invoca sin herramientas, sin MCP ni ajustes del usuario y en un directorio vacío, así que el modelo solo recibe el prompt de AI-TAF. Si tienes una clave de la API, `--llm claude-api` (o `llm: claude-api` en la matriz) usa la API directamente.
+
+```bash
 docker compose -f infra/docker-compose.yml build          # compila las 3 APIs de EMB con JaCoCo
 docker compose -f infra/docker-compose.yml up -d --wait
 scripts/find_spec.sh http://localhost:8081                # confirma la URL del OpenAPI de cada API
@@ -61,7 +69,7 @@ Si la URL del OpenAPI de alguna API no coincide con la de `experiments/*.yaml`, 
 aitaf run --spec http://localhost:8081/v2/api-docs --base-url http://localhost:8081 \
   --mode C1 --coverage-config experiments/cov_ncs.yaml --budget 600
 
-# Piloto (1 API, C1–C4, 3 repeticiones de 10 min) y mínimo viable (3 APIs, 10 repeticiones de 1 h)
+# Piloto (1 API, C1–C4, 3 repeticiones de 10 min) y mínimo viable (3 APIs, 10 repeticiones de 30 min)
 aitaf experiment experiments/matrix_pilot.yaml
 aitaf experiment experiments/matrix_mvp.yaml          # reanudable: salta lo ya hecho
 aitaf stats results/mvp/results.csv                   # stats.md, stats.csv y tablas LaTeX

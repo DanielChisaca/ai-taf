@@ -39,3 +39,46 @@ def test_usage_cost_and_budget():
     assert u.cost_usd == pytest.approx(0.25)  # cota por ejecución de la Tabla 3.4
     with pytest.raises(BudgetExhausted):
         MeteredLLM(object(), u).ask("generate", "s", "u")
+
+
+def _fake_claude(tmp_path, payload: dict):
+    """Ejecutable 'claude' simulado: guarda argumentos y stdin, y responde con el JSON dado."""
+    import json
+    import stat
+
+    script = tmp_path / "claude"
+    script.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, sys\n"
+        f"open({str(tmp_path / 'args.json')!r}, 'w').write(json.dumps({{'argv': sys.argv[1:], 'stdin': sys.stdin.read()}}))\n"
+        f"print({json.dumps(json.dumps(payload))})\n"
+    )
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    return script
+
+
+def test_claude_code_client_uses_subscription_cli(tmp_path):
+    import json
+
+    from aitaf.llm import ClaudeCodeLLM
+
+    payload = {"type": "result", "is_error": False, "result": "```python\nx = 1\n```",
+               "usage": {"input_tokens": 1000, "cache_creation_input_tokens": 150, "cache_read_input_tokens": 50,
+                         "output_tokens": 300}}
+    llm = ClaudeCodeLLM(model="claude-haiku-5-5", effort="medium", binary=str(_fake_claude(tmp_path, payload)))
+    r = llm.complete("sys prompt", "user prompt")
+    assert r.text == "```python\nx = 1\n```" and r.input_tokens == 1200 and r.output_tokens == 300
+    sent = json.loads((tmp_path / "args.json").read_text())
+    argv = sent["argv"]
+    assert sent["stdin"] == "user prompt"  # el prompt va por stdin, sin límite de longitud de argumentos
+    assert argv[argv.index("--model") + 1] == "claude-haiku-5-5" and argv[argv.index("--effort") + 1] == "medium"
+    assert argv[argv.index("--system-prompt") + 1] == "sys prompt" and argv[argv.index("--tools") + 1] == ""
+
+
+def test_claude_code_client_reports_missing_login(tmp_path):
+    from aitaf.llm import ClaudeCodeLLM
+
+    payload = {"type": "result", "is_error": True, "result": "Authentication error: not logged in"}
+    llm = ClaudeCodeLLM(binary=str(_fake_claude(tmp_path, payload)), backoff=0)
+    with pytest.raises(RuntimeError, match="sesión"):
+        llm.complete("s", "u")

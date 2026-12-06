@@ -4,7 +4,7 @@
 output: results/mvp
 repetitions: 10
 budget_seconds: 1800
-llm: claude
+llm: claude-code
 model: claude-haiku-5-5
 effort: medium
 max_input_tokens: 1000000

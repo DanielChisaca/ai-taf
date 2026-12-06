@@ -124,7 +124,7 @@ def main(a) -> int:
         for p in plan:
             print("  ", *p)
         return 0
-    llm_factory = lambda rep: make_llm(m.get("llm", "claude"), m.get("model", "claude-haiku-5-5"), m.get("effort", "medium"), seed=rep)
+    llm_factory = lambda rep: make_llm(m.get("llm", "claude-code"), m.get("model", "claude-haiku-5-5"), m.get("effort", "medium"), seed=rep)
     new_file = not csv_path.exists()
     with csv_path.open("a", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)

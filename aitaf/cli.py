@@ -1,6 +1,6 @@
 """Línea de órdenes de AI-TAF.
 
-  aitaf run --spec URL|fichero --base-url URL --mode C1 [--coverage-config cov.yaml] [--llm claude|fake]
+  aitaf run --spec URL|fichero --base-url URL --mode C1 [--coverage-config cov.yaml] [--llm claude-code|claude-api|fake]
   aitaf experiment experiments/matrix.yaml
   aitaf stats results/results.csv
 """
@@ -24,7 +24,11 @@ def make_llm(kind: str, model: str, effort: str, seed: int = 0):
         from .fake_llm import ScriptedLLM
 
         return ScriptedLLM(seed)
-    from .llm import AnthropicLLM
+    if kind == "claude-code":
+        from .llm import ClaudeCodeLLM
+
+        return ClaudeCodeLLM(model=model, effort=effort)
+    from .llm import AnthropicLLM  # kind == "claude-api": requiere ANTHROPIC_API_KEY
 
     return AnthropicLLM(model=model, effort=effort)
 
@@ -52,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--base-url", required=True, help="URL base del servicio bajo prueba")
     r.add_argument("--mode", default="C1", choices=["C1", "C2", "C3"])
     r.add_argument("--coverage-config", help="YAML con el backend de cobertura (jacoco, http o none)")
-    r.add_argument("--llm", default="claude", choices=["claude", "fake"])
+    r.add_argument("--llm", default="claude-code", choices=["claude-code", "claude-api", "fake"])
     r.add_argument("--model", default="claude-haiku-5-5")
     r.add_argument("--effort", default="medium")
     r.add_argument("--seed", type=int, default=0, help="semilla del LLM simulado")
