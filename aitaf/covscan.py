@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import time
+import uuid
 import shlex
 import subprocess
 import xml.etree.ElementTree as ET
@@ -170,6 +172,7 @@ class JacocoBackend:
         self.include = re.compile(include) if include else None
         self.java = java
         self._n = 0
+        self._run_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
         self._local_sources = Path(sourcefiles) if sourcefiles and not self.exec_prefix else None
 
     def _cli(self, *args: str) -> None:
@@ -178,20 +181,33 @@ class JacocoBackend:
         if p.returncode != 0:
             raise RuntimeError(f"jacococli falló ({' '.join(cmd)}):\n{p.stdout}\n{p.stderr}")
 
+    def _fresh(self, name: str) -> tuple[str, str]:
+        """Ruta remota y nombre de un fichero nuevo, exclusivo de esta instancia.
+
+        ``jacococli dump`` AÑADE los datos a un .exec existente. Con nombres fijos en una carpeta
+        persistente, una ejecución heredaba la cobertura de las anteriores. Cada instancia usa
+        su propio identificador y se borra cualquier fichero previo con el mismo nombre.
+        """
+        fname = f"{self._run_id}-{name}"
+        local = self.local_dir / fname
+        if local.exists():
+            local.unlink()
+        return f"{self.remote_dir}/{fname}", fname
+
     def reset(self) -> None:
-        self._cli("dump", "--address", self.address, "--port", str(self.port), "--reset",
-                  "--destfile", f"{self.remote_dir}/reset.exec")
+        dest, _ = self._fresh("reset.exec")
+        self._cli("dump", "--address", self.address, "--port", str(self.port), "--reset", "--destfile", dest)
 
     def snapshot(self) -> CodeCoverage:
         self._n += 1
-        exec_file = f"{self.remote_dir}/snap{self._n}.exec"
-        xml_file = f"{self.remote_dir}/snap{self._n}.xml"
+        exec_file, _ = self._fresh(f"snap{self._n}.exec")
+        xml_file, xml_name = self._fresh(f"snap{self._n}.xml")
         self._cli("dump", "--address", self.address, "--port", str(self.port), "--destfile", exec_file)
         args = ["report", exec_file, "--classfiles", self.classfiles, "--xml", xml_file]
         if self.sourcefiles:
             args += ["--sourcefiles", self.sourcefiles]
         self._cli(*args)
-        return parse_jacoco_xml(self.local_dir / f"snap{self._n}.xml", self._local_sources_dir(), self.include)
+        return parse_jacoco_xml(self.local_dir / xml_name, self._local_sources_dir(), self.include)
 
     def _local_sources_dir(self) -> Path | None:
         if self._local_sources:

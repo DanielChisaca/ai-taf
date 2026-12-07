@@ -28,3 +28,35 @@ def test_parse_jacoco_xml_with_sources(tmp_path):
     u = cov.uncovered[0]
     assert u.where == "org.restncs.Triangle.classify" and u.lines == [8, 9]
     assert "   8 line 8" in u.snippet
+
+
+FAKE_CLI = '''#!/usr/bin/env python3
+# jacococli simulado: "dump" AÑADE un registro al .exec (como el real) y "report" cuenta los registros.
+import sys
+a = sys.argv[3:]  # tras "-jar <cli>"
+dest = a[a.index("--destfile") + 1] if "--destfile" in a else None
+if a[0] == "dump":
+    if "--reset" not in a:
+        open(dest, "a").write("probe\\n")
+elif a[0] == "report":
+    n = len(open(a[1]).read().splitlines())
+    xml = a[a.index("--xml") + 1]
+    open(xml, "w").write(f'<report name="x"><package name="p"><counter type="LINE" missed="{100 - n}" covered="{n}"/></package></report>')
+'''
+
+
+def test_jacoco_runs_do_not_inherit_previous_exec_files(tmp_path):
+    """Regresión del piloto: dos ejecuciones seguidas sobre la misma carpeta no deben mezclar cobertura."""
+    import stat
+
+    from aitaf.covscan import JacocoBackend
+
+    cli = tmp_path / "fakejava"
+    cli.write_text(FAKE_CLI)
+    cli.chmod(cli.stat().st_mode | stat.S_IEXEC)
+    out = tmp_path / "out"
+    for _ in range(2):  # misma carpeta persistente, como infra/out/ncs entre C1, C2, C3 y C4
+        b = JacocoBackend(jacococli="cli.jar", classfiles="classes", local_dir=str(out), java=str(cli))
+        b.reset()
+        assert b.snapshot().line_covered == 1  # con nombres fijos, la segunda ejecución daba 2
+        assert b.snapshot().line_covered == 1
