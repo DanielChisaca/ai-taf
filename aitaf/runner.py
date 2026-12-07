@@ -37,7 +37,7 @@ httpx.Client.send = _send
 class TestResult:
     __test__ = False  # evita que pytest la recoja como clase de test
     name: str
-    outcome: str  # passed | failed | error | skipped
+    outcome: str  # passed | failed | error | skipped | xfailed
     error_type: str = ""
     message: str = ""
     requests: int = 0
@@ -53,7 +53,7 @@ class TestResult:
     @property
     def executable(self) -> bool:
         """El test se ejecutó, envió al menos una petición y no falló por un error de su propio código."""
-        return self.requests > 0 and (self.outcome == "passed" or self.oracle_failure)
+        return self.requests > 0 and (self.outcome in ("passed", "xfailed") or self.oracle_failure)
 
 
 @dataclass
@@ -159,7 +159,10 @@ def _parse_junit(junit: Path, per_test: dict[str, int]) -> tuple[list[TestResult
             outcome = "failed" if failure is not None else "error"
             tests.append(TestResult(name, outcome, _error_type(node), (node.get("message") or "")[:500], per_test.get(name, 0)))
         elif skipped is not None:
-            tests.append(TestResult(name, "skipped", requests=per_test.get(name, 0)))
+            # Un xfail que envía peticiones es un test ejecutable cuyo oráculo falla como se esperaba
+            # (p. ej. un 401 declarado en la especificación que no se puede provocar).
+            kind = "xfailed" if (skipped.get("type") or "") == "pytest.xfail" else "skipped"
+            tests.append(TestResult(name, kind, message=(skipped.get("message") or "")[:500], requests=per_test.get(name, 0)))
         else:
             tests.append(TestResult(name, "passed", requests=per_test.get(name, 0)))
     return tests, collection_error

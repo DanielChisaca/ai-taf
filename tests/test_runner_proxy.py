@@ -31,6 +31,11 @@ def test_undefined_name(client):
 
 def test_no_request():
     assert True
+
+
+@pytest.mark.xfail(reason="401 declarado pero no provocable", raises=AssertionError, strict=False)
+def test_unauthorized_expected_failure(client):
+    assert client.get("/triangle", params={"a": 3, "b": 3, "c": 3}).status_code == 401
 '''
 
 
@@ -46,6 +51,8 @@ def test_runner_classifies_outcomes_and_proxy_logs(demo_api, tmp_path):
     assert by["test_triangle_wrong_oracle"].oracle_failure and by["test_triangle_wrong_oracle"].executable
     assert by["test_undefined_name"].code_error and not by["test_undefined_name"].executable
     assert not by["test_no_request"].executable  # no envía peticiones
+    xf = by["test_unauthorized_expected_failure"]
+    assert xf.outcome == "xfailed" and xf.executable and not xf.code_error  # regresión del piloto
     assert res.has_code_errors and "NameError" in res.error_digest()
 
     traffic = read_traffic(log)

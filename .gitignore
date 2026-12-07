@@ -5,3 +5,4 @@ out/
 results/
 infra/out/
 .pytest_cache/
+*.log
