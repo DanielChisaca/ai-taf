@@ -1,4 +1,4 @@
-# Piloto (semana 12): una API, C1–C4, 3 repeticiones de 10 minutos. Sirve para calibrar tokens y tiempos.
+# Piloto (semana 12): una API, C1–C4, 1 repetición de 10 minutos. Sirve para calibrar tokens y tiempos.
 output: results/pilot
 repetitions: 1
 budget_seconds: 600

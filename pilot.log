@@ -1,62 +1,42 @@
 nohup: ignoring input
-12 ejecuciones pendientes (0 ya hechas) en results/pilot/results.csv
-[1/12] rest-ncs C1 rep 1
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[2/12] rest-ncs C2 rep 1
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[3/12] rest-ncs C3 rep 1
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[4/12] rest-ncs C4 rep 1
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[5/12] rest-ncs C1 rep 2
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[6/12] rest-ncs C2 rep 2
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[7/12] rest-ncs C3 rep 2
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[8/12] rest-ncs C4 rep 2
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[9/12] rest-ncs C1 rep 3
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[10/12] rest-ncs C2 rep 3
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[11/12] rest-ncs C3 rep 3
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
-[12/12] rest-ncs C4 rep 3
-   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
-
-compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
-
+4 ejecuciones pendientes (0 ya hechas) en results/pilot/results.csv
+[1/4] rest-ncs C1 rep 1
+[C1] 6 operaciones, 2 lotes, 0 dependencias detectadas
+  test_001_generate.py: 11/12 ejecutables (1.er intento 11/12, reparaciones 2)
+  test_002_generate.py: 10/10 ejecutables (1.er intento 10/10, reparaciones 0)
+  test_003_more.py: 15/20 ejecutables (1.er intento 15/20, reparaciones 2)
+  test_004_more.py: 24/24 ejecutables (1.er intento 24/24, reparaciones 0)
+  test_005_more.py: 29/31 ejecutables (1.er intento 29/31, reparaciones 2)
+  test_006_more.py: 26/26 ejecutables (1.er intento 26/26, reparaciones 0)
+  test_007_more.py: 33/35 ejecutables (1.er intento 33/35, reparaciones 2) 
+  estancamiento detectado: se activa el bucle guiado por cobertura
+  test_008_targeted.py: 6/13 ejecutables (1.er intento 6/13, reparaciones 2)
+  test_009_targeted.py: 6/14 ejecutables (1.er intento 6/14, reparaciones 2)
+  test_010_targeted.py: 0/4 ejecutables (1.er intento 0/4, reparaciones 2) -> descartado
+  test_011_targeted.py: 10/15 ejecutables (1.er intento 10/15, reparaciones 2)
+  test_012_targeted.py: 10/10 ejecutables (1.er intento 10/10, reparaciones 0)
+[aviso] no se pudo resetear la cobertura para la repetición final: [Errno 13] Permission denied: 'infra/out/ncs/20261207-011052-ca5a7b-reset.exec'
+   {"line_coverage": 0.9091, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0.0859}
+[2/4] rest-ncs C2 rep 1
+[C2] 6 operaciones, 2 lotes, 0 dependencias detectadas
+  test_001_generate.py: 11/12 ejecutables (1.er intento 11/12, reparaciones 2)
+  test_002_generate.py: 8/8 ejecutables (1.er intento 8/8, reparaciones 0)
+  test_003_more.py: 15/21 ejecutables (1.er intento 15/21, reparaciones 2)
+  test_004_more.py: 16/16 ejecutables (1.er intento 16/16, reparaciones 0)
+  test_005_more.py: 19/22 ejecutables (1.er intento 19/22, reparaciones 2)
+  test_006_more.py: 24/24 ejecutables (1.er intento 24/24, reparaciones 0)
+  test_007_more.py: 25/27 ejecutables (1.er intento 22/27, reparaciones 2)
+  test_008_more.py: 17/19 ejecutables (1.er intento 17/19, reparaciones 2)
+  test_009_more.py: 20/29 ejecutables (1.er intento 19/29, reparaciones 2)
+  test_010_more.py: 16/17 ejecutables (1.er intento 16/17, reparaciones 2)
+  test_011_more.py: 21/25 ejecutables (1.er intento 21/25, reparaciones 1)
+[aviso] no se pudo resetear la cobertura para la repetición final: [Errno 13] Permission denied: 'infra/out/ncs/20261207-012142-27ddea-reset.exec'
+   {"line_coverage": 0.7709, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0.0833}
+[3/4] rest-ncs C3 rep 1
+[C3] 6 operaciones, 2 lotes, 0 dependencias detectadas
+  test_001_generate.py: 14/16 ejecutables (1.er intento 14/16, reparaciones 0)
+  test_002_generate.py: 9/9 ejecutables (1.er intento 9/9, reparaciones 0)
+[aviso] no se pudo resetear la cobertura para la repetición final: [Errno 13] Permission denied: 'infra/out/ncs/20261207-013225-3d361e-reset.exec'
+   {"line_coverage": 0.3745, "status_coverage": 0.2083, "faults_5xx": 0, "cost_usd": 0.0039}
+[4/4] rest-ncs C4 rep 1
+   {"line_coverage": 0.6909, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0}

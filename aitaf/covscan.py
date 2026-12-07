@@ -172,6 +172,8 @@ class JacocoBackend:
         self.include = re.compile(include) if include else None
         self.java = java
         self._n = 0
+        self._resets = 0
+        self._extra = 0
         self._run_id = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
         self._local_sources = Path(sourcefiles) if sourcefiles and not self.exec_prefix else None
 
@@ -191,11 +193,16 @@ class JacocoBackend:
         fname = f"{self._run_id}-{name}"
         local = self.local_dir / fname
         if local.exists():
-            local.unlink()
+            try:
+                local.unlink()
+            except OSError:  # p. ej. creado por root dentro del contenedor: se usa otro nombre
+                self._extra += 1
+                fname = f"{self._run_id}-x{self._extra}-{name}"
         return f"{self.remote_dir}/{fname}", fname
 
     def reset(self) -> None:
-        dest, _ = self._fresh("reset.exec")
+        self._resets += 1
+        dest, _ = self._fresh(f"reset{self._resets}.exec")  # nombre nuevo en cada reinicio
         self._cli("dump", "--address", self.address, "--port", str(self.port), "--reset", "--destfile", dest)
 
     def snapshot(self) -> CodeCoverage:
