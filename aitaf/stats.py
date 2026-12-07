@@ -29,14 +29,18 @@ def magnitude(x: float) -> str:
     return "despreciable" if d < 0.06 else "pequeño" if d < 0.14 else "medio" if d < 0.21 else "grande"
 
 
-def load(path: Path) -> dict[tuple[str, str, str], list[float]]:
+def load(paths) -> dict[tuple[str, str, str], list[float]]:
+    """Lee uno o varios results.csv (p. ej. uno por API lanzada en paralelo)."""
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
     data: dict[tuple[str, str, str], list[float]] = defaultdict(list)
-    with Path(path).open() as f:
-        for r in csv.DictReader(f):
-            for metric in METRICS:
-                v = r.get(metric, "")
-                if v not in ("", "None", None):
-                    data[(r["api"], r["config"], metric)].append(float(v))
+    for path in paths:
+        with Path(path).open() as f:
+            for r in csv.DictReader(f):
+                for metric in METRICS:
+                    v = r.get(metric, "")
+                    if v not in ("", "None", None):
+                        data[(r["api"], r["config"], metric)].append(float(v))
     return data
 
 
@@ -53,7 +57,7 @@ def compare(data, api: str, metric: str, a: str, b: str) -> dict | None:
             "n_A": len(xa), "n_B": len(xb), "p": p, "A12": e, "magnitude": magnitude(e), "significant": p < 0.05}
 
 
-def analyse(path: Path) -> list[dict]:
+def analyse(path) -> list[dict]:
     data = load(path)
     apis = sorted({k[0] for k in data})
     rows = []
@@ -89,10 +93,11 @@ def to_latex(rows: list[dict], metric: str = "line_coverage") -> str:
 
 
 def main(a) -> int:
-    rows = analyse(Path(a.results))
+    results = a.results if isinstance(a.results, list) else [a.results]
+    rows = analyse([Path(r) for r in results])
     md = to_markdown(rows)
     print(md)
-    out = Path(a.out) if a.out else Path(a.results).parent
+    out = Path(a.out) if a.out else Path(results[0]).parent.parent if len(results) > 1 else Path(results[0]).parent
     out.mkdir(parents=True, exist_ok=True)
     (out / "stats.md").write_text(md, encoding="utf-8")
     for metric in ("line_coverage", "branch_coverage", "status_coverage", "faults_5xx"):

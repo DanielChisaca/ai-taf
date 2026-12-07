@@ -108,7 +108,7 @@ def main(a) -> int:
     from .cli import make_llm
 
     m = yaml.safe_load(Path(a.matrix).read_text())
-    out = Path(m.get("output", "results"))
+    out = Path(getattr(a, "output", None) or m.get("output", "results"))
     out.mkdir(parents=True, exist_ok=True)
     csv_path = out / "results.csv"
     done = set()

@@ -71,8 +71,11 @@ aitaf run --spec http://localhost:8081/v2/api-docs --base-url http://localhost:8
 
 # Piloto (1 API, C1–C4, 3 repeticiones de 10 min) y mínimo viable (3 APIs, 10 repeticiones de 30 min)
 aitaf experiment experiments/matrix_pilot.yaml
-aitaf experiment experiments/matrix_mvp.yaml          # reanudable: salta lo ya hecho
-aitaf stats results/mvp/results.csv                   # stats.md, stats.csv y tablas LaTeX
+# Mínimo viable: una API por proceso, en paralelo, cada una con su results.csv (reanudable)
+aitaf experiment experiments/matrix_mvp.yaml --only-api rest-ncs --output results/mvp/ncs
+aitaf experiment experiments/matrix_mvp.yaml --only-api features-service --output results/mvp/features
+aitaf experiment experiments/matrix_mvp.yaml --only-api restcountries --output results/mvp/restcountries
+aitaf stats results/mvp/*/results.csv                 # une los CSV: stats.md, stats.csv y tablas LaTeX
 ```
 
 Cada ejecución deja en su carpeta:

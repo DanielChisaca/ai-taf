@@ -73,10 +73,12 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--only-api", action="append")
     e.add_argument("--only-config", action="append")
     e.add_argument("--dry-run", action="store_true")
+    e.add_argument("--output", default=None, help="carpeta de resultados (sustituye a 'output' de la matriz); "
+                   "permite lanzar cada API en paralelo con su propio results.csv")
     e.set_defaults(func=lambda a: __import__("aitaf.experiments", fromlist=["main"]).main(a))
 
     s = sub.add_parser("stats", help="análisis estadístico (Mann-Whitney U y Â12) de results.csv")
-    s.add_argument("results")
+    s.add_argument("results", nargs="+", help="uno o varios results.csv (p. ej. uno por API)")
     s.add_argument("--out", default=None)
     s.set_defaults(func=lambda a: __import__("aitaf.stats", fromlist=["main"]).main(a))
 
