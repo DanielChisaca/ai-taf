@@ -1,39 +1,62 @@
 nohup: ignoring input
-4 ejecuciones pendientes (0 ya hechas) en results/pilot/results.csv
-[1/4] rest-ncs C1 rep 1
-[C1] 6 operaciones, 2 lotes, 0 dependencias detectadas
-  test_001_generate.py: 12/12 ejecutables (1.er intento 12/12, reparaciones 0)
-  test_002_generate.py: 9/9 ejecutables (1.er intento 9/9, reparaciones 0)
-  test_003_more.py: 16/18 ejecutables (1.er intento 16/18, reparaciones 2)
-  test_004_more.py: 22/22 ejecutables (1.er intento 22/22, reparaciones 0)
-  test_005_more.py: 32/32 ejecutables (1.er intento 32/32, reparaciones 0)
-  test_006_more.py: 21/26 ejecutables (1.er intento 21/26, reparaciones 2)
-  test_007_more.py: 38/41 ejecutables (1.er intento 38/41, reparaciones 2)
-  test_008_more.py: 20/20 ejecutables (1.er intento 20/20, reparaciones 0)
-  test_009_more.py: 33/34 ejecutables (1.er intento 33/34, reparaciones 2)
-  test_010_more.py: 22/23 ejecutables (1.er intento 22/23, reparaciones 2)
-  estancamiento detectado: se activa el bucle guiado por cobertura
-  test_011_targeted.py: 8/15 ejecutables (1.er intento 8/15, reparaciones 2)
-  test_012_targeted.py: 2/8 ejecutables (1.er intento 2/8, reparaciones 2)
-  test_013_targeted.py: 0/7 ejecutables (1.er intento 0/7, reparaciones 0) -> descartado
-   {"line_coverage": 0.8836, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0.0833}
-[2/4] rest-ncs C2 rep 1
-[C2] 6 operaciones, 2 lotes, 0 dependencias detectadas
-  test_001_generate.py: 11/12 ejecutables (1.er intento 11/12, reparaciones 2)
-  test_002_generate.py: 11/11 ejecutables (1.er intento 11/11, reparaciones 0)
-  test_003_more.py: 26/27 ejecutables (1.er intento 24/27, reparaciones 2)
-  test_004_more.py: 18/18 ejecutables (1.er intento 18/18, reparaciones 0)
-  test_005_more.py: 22/31 ejecutables (1.er intento 22/31, reparaciones 2)
-  test_006_more.py: 19/20 ejecutables (1.er intento 19/20, reparaciones 2)
-  test_007_more.py: 34/36 ejecutables (1.er intento 34/36, reparaciones 2)
-  test_008_more.py: 27/28 ejecutables (1.er intento 27/28, reparaciones 2)
-  test_009_more.py: 17/22 ejecutables (1.er intento 17/22, reparaciones 2)
-  test_010_more.py: 25/26 ejecutables (1.er intento 25/26, reparaciones 0)
-   {"line_coverage": 0.8836, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0.0861}
-[3/4] rest-ncs C3 rep 1
-[C3] 6 operaciones, 2 lotes, 0 dependencias detectadas
-  test_001_generate.py: 12/14 ejecutables (1.er intento 12/14, reparaciones 0)
-  test_002_generate.py: 7/9 ejecutables (1.er intento 7/9, reparaciones 0)
-   {"line_coverage": 0.6836, "status_coverage": 0.2083, "faults_5xx": 0, "cost_usd": 0.0036}
-[4/4] rest-ncs C4 rep 1
-   {"line_coverage": 0.6909, "status_coverage": 0.25, "faults_5xx": 0, "cost_usd": 0}
+12 ejecuciones pendientes (0 ya hechas) en results/pilot/results.csv
+[1/12] rest-ncs C1 rep 1
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[2/12] rest-ncs C2 rep 1
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[3/12] rest-ncs C3 rep 1
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[4/12] rest-ncs C4 rep 1
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[5/12] rest-ncs C1 rep 2
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[6/12] rest-ncs C2 rep 2
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[7/12] rest-ncs C3 rep 2
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[8/12] rest-ncs C4 rep 2
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[9/12] rest-ncs C1 rep 3
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[10/12] rest-ncs C2 rep 3
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[11/12] rest-ncs C3 rep 3
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+
+[12/12] rest-ncs C4 rep 3
+   ERROR: Falló: docker compose -f infra/docker-compose.yml up -d --force-recreate --wait ncs
+
+compose file "/workspaces/ai-taf/infra/docker-compose.yml" is invalid: open /workspaces/ai-taf/infra/docker-compose.yml: no such file or directory
+

@@ -1,12 +1,12 @@
 # Piloto (semana 12): una API, C1–C4, 3 repeticiones de 10 minutos. Sirve para calibrar tokens y tiempos.
 output: results/pilot
-repetitions: 3
+repetitions: 1
 budget_seconds: 600
 llm: claude-code
 model: claude-haiku-5-5
 effort: medium
-max_input_tokens: 300000
-max_output_tokens: 100000
+max_input_tokens: 1000000
+max_output_tokens: 300000
 configs: [C1, C2, C3, C4]
 evomaster: {image: webfuzzing/evomaster, output_format: PYTHON_UNITTEST}
 apis:
